@@ -1,1 +1,4 @@
+# meshobserv node database, plus in-progress CreateTemp files
+# (nodes.json followed by a random suffix, e.g. nodes.json184729301)
 website/nodes.json
+website/nodes.json*

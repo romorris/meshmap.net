@@ -8,6 +8,20 @@ A nearly live map of [Meshtastic](https://meshtastic.org/) nodes seen by the off
 - Nodes are removed from the map if their position is not updated after 8 hours
 - Search for nodes by name or ID
 
+## Docker Compose
+
+Run the map and the MQTT observer on a Linux host:
+
+```bash
+docker compose up -d --build
+```
+
+The map is published on port 8100. Set `MESHMAP_PORT` to choose another host port:
+
+```bash
+MESHMAP_PORT=8080 docker compose up -d --build
+```
+
 ## FAQs
 
 ### How do I get my node on the map?
