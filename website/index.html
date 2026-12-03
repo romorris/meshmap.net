@@ -3,8 +3,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <meta name="theme-color" content="#fff">
-<meta name="description" content="A nearly live map of Meshtastic nodes seen by the official Meshtastic MQTT server">
-<title>MeshMap - Meshtastic Node Map</title>
+<meta name="description" content="A nearly live map of Meshtastic nodes, with an optional overlay of public MeshCore nodes">
+<title>MeshMap - Meshtastic and MeshCore Node Map</title>
 <link rel="preload" href="/nodes.json" as="fetch" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900">
 <link rel="stylesheet" href="https://unpkg.com/font-awesome@4.7.0/css/font-awesome.min.css">
@@ -109,6 +109,200 @@
       display: none;
     }
   }
+  :root {
+    --mt-pin: #2a81cb;
+    --mc-repeater: #0f766e;
+    --mc-companion: #d97706;
+    --mc-room: #6d28d9;
+    --mc-sensor: #15803d;
+    --mc-other: #52525b;
+  }
+  .net-badge, .role-chip, .search-net {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border-radius: 999px;
+    padding: 2px 6px;
+    line-height: 1.3;
+    vertical-align: 1px;
+  }
+  .net-meshtastic, .search-net.is-mt {
+    background: #dbeafe;
+    color: #1e3a8a;
+  }
+  .net-meshcore, .search-net.is-mc {
+    background: #ccfbf1;
+    color: #115e59;
+  }
+  .role-chip {
+    margin-left: 4px;
+    background: #fff;
+  }
+  .role-companion { color: var(--mc-companion); border: 1px solid var(--mc-companion); }
+  .role-repeater { color: var(--mc-repeater); border: 1px solid var(--mc-repeater); }
+  .role-room { color: var(--mc-room); border: 1px solid var(--mc-room); }
+  .role-sensor { color: var(--mc-sensor); border: 1px solid var(--mc-sensor); }
+  .role-other { color: var(--mc-other); border: 1px solid var(--mc-other); }
+  .mc-divicon, .mc-cluster-icon {
+    background: none;
+    border: 0;
+  }
+  .mc-divicon svg, .swatch svg {
+    display: block;
+  }
+  .mc-cluster {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    background: var(--mc-repeater);
+    color: #fff;
+    border: 2px solid #fff;
+    box-shadow: 0 0 0 2px #115e59;
+    border-radius: 6px;
+    font-family: "Inter", sans-serif;
+    line-height: 1;
+  }
+  .mc-cluster-tag {
+    font-size: 8px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+  .mc-cluster-n {
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .mc-popup .leaflet-popup-content { margin: 10px 12px; }
+  .mc-chips { margin-bottom: 2px; }
+  .layers-panel {
+    width: min(280px, calc(100vw - 24px));
+    background: #fff;
+    color: #222;
+    border-radius: 8px;
+    box-shadow: 0 0 4px 0 rgb(0 0 0 / 40%);
+    font-family: "Inter", sans-serif;
+    font-size: 14px;
+    line-height: 1.3;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  .layers-toggle {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 0;
+    background: #fff;
+    color: inherit;
+    font: inherit;
+    font-weight: 600;
+    text-align: left;
+    cursor: pointer;
+  }
+  .layers-summary {
+    font-weight: 500;
+    font-size: 12px;
+    color: #555;
+  }
+  .layers-chevron {
+    margin-left: auto;
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 6px solid #333;
+  }
+  .layers-panel.is-collapsed .layers-chevron {
+    transform: rotate(-90deg);
+  }
+  .layers-body {
+    max-height: min(62vh, 440px);
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    border-top: 1px solid #e5e5e5;
+  }
+  .layer-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 36px;
+    padding: 4px 12px;
+    cursor: pointer;
+  }
+  .layer-row[hidden],
+  .layers-body[hidden] {
+    display: none;
+  }
+  .layers-panel input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+    flex: 0 0 auto;
+    accent-color: #0f766e;
+  }
+  .swatch {
+    width: 18px;
+    height: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 18px;
+  }
+  .swatch svg {
+    width: 16px;
+    height: 16px;
+  }
+  .layer-name { flex: 1; }
+  .layer-count {
+    font-variant-numeric: tabular-nums;
+    color: #555;
+    font-size: 12px;
+  }
+  .layers-roles {
+    border: 0;
+    margin: 0;
+    padding: 0 0 4px;
+    min-inline-size: 0;
+  }
+  .layers-roles .layer-row { padding-left: 36px; }
+  .layers-roles:disabled { opacity: 0.55; }
+  .layers-status, .layers-credit {
+    margin: 0;
+    padding: 2px 12px 8px;
+    font-size: 11px;
+    line-height: 1.35;
+    color: #555;
+  }
+  .layers-credit a { color: inherit; }
+  .layers-panel button:focus-visible,
+  .layers-panel label:focus-within {
+    outline: 2px solid #0f766e;
+    outline-offset: -2px;
+  }
+  .search-net { margin-right: 6px; }
+  .leaflet-control-search.search-exp {
+    max-width: calc(100vw - 64px);
+  }
+  .leaflet-control-search input {
+    max-width: min(360px, calc(100vw - 96px)) !important;
+  }
+  @media (pointer: coarse) {
+    .layer-row { min-height: 44px; }
+  }
+  @supports (margin: env(safe-area-inset-bottom)) {
+    .leaflet-bottom .layers-panel {
+      margin-bottom: calc(10px + env(safe-area-inset-bottom));
+    }
+  }
 </style>
 <script>
   const toggleDark = () => {
@@ -127,7 +321,7 @@
 </script>
 <div id="header">
   <div>
-    <a href="https://meshmap.net/" title="A nearly live map of Meshtastic nodes seen by the official Meshtastic MQTT server">MeshMap</a>
+    <a href="https://meshmap.net/" title="A nearly live map of Meshtastic nodes, with an optional overlay of public MeshCore nodes">MeshMap</a>
   </div>
   <div>
     <a href="#" onclick="toggleDark();return false;" title="Toggle dark mode">
@@ -156,7 +350,41 @@
   let lastActiveNode
   let markersByNode = {}
   let nodesBySearchString = {}
+  let meshtasticSearch = {}
+  let meshcoreSearch = {}
+  let meshcoreMarkerByKey = {}
+  let meshcoreNodeByKey = {}
+  let meshcoreLabelByKey = {}
+  let plottedRoles = new Set()
+  let markersByRole = {0: [], 1: [], 2: [], 3: [], 4: []}
+  let layerEls = null
+  let meshcoreGroup = null
+  let plotBusy = false
+  let plotQueued = false
+  let queuedPlotDone = null
+  let plotToken = 0
+  let buildingMeshcore = false
+  let meshcorePlotMessage = ''
+  let meshcoreProblem = ''
+  let meshcoreErrorLogged = false
+  let meshcoreMeta = {fetched: 0, maxAgeDays: null, digest: ''}
+  let nextMeshcoreAt = 0
+  let meshtasticSettled = false
+  let meshcoreSettled = false
+  let initialHashHandled = false
+  const storedMeshtastic = window.localStorage.getItem('layer.meshtastic')
+  let meshtasticOn = storedMeshtastic === null ? true : storedMeshtastic === '1'
+  const storedMeshcore = window.localStorage.getItem('layer.meshcore')
+  let meshcoreOn = storedMeshcore === null ? true : storedMeshcore === '1'
+  const loadRoleSet = () => {
+    const raw = window.localStorage.getItem('layer.meshcoreRoles')
+    if (raw === null) return new Set([0, 1, 2, 3, 4])
+    return new Set(raw.split(',').map(Number).filter(n => [0, 1, 2, 3, 4].includes(n)))
+  }
+  let enabledRoles = loadRoleSet()
   const updateInterval = 65000
+  // MeshCore is polled more slowly than Meshtastic: the file is rewritten by the host fetcher.
+  const MESHCORE_REFRESH_MS = 120000
   // encodes html reserved characters and ascii control characters
   const html = str => str
     ?.replace(/[\x00-\x1F]/g, c => `\\x${c.charCodeAt(0).toString(16).toUpperCase().padStart(2, '0')}`)
@@ -176,6 +404,57 @@
     return s
   }
   const since = t => `${duration(Date.now() / 1000 - t)} ago`
+  const heardLabel = t => {
+    const secs = Date.now() / 1000 - t
+    if (!Number.isFinite(secs) || secs < 45) return 'just now'
+    return since(t)
+  }
+  // map.meshcore.io roles: 1 client/companion, 2 repeater, 3 room server, 4 sensor.
+  // The upstream API is not readable from the browser (CORS is limited to
+  // https://map.meshcore.dev) and the raw feed is about 60 MB, so the page
+  // loads the slim /meshcore_nodes.json file written by scripts/fetch-meshcore-nodes.py.
+  const MESHCORE_ROLES = {
+    1: {label: 'Companion', slug: 'companion', hint: 'Companion (client radio)'},
+    2: {label: 'Repeater', slug: 'repeater', hint: 'Repeater'},
+    3: {label: 'Room Server', slug: 'room', hint: 'Room server'},
+    4: {label: 'Sensor', slug: 'sensor', hint: 'Sensor'},
+    0: {label: 'Other', slug: 'other', hint: 'Other MeshCore node'},
+  }
+  const roleOf = type => MESHCORE_ROLES[type] || MESHCORE_ROLES[0]
+  const mcSvg = (inner, size) => `<svg class="mc-svg" viewBox="0 0 20 20" width="${size || 20}" height="${size || 20}" aria-hidden="true">${inner}</svg>`
+  const ROLE_SHAPES = {
+    2: mcSvg('<polygon points="10,1.3 18.7,10 10,18.7 1.3,10" fill="none" stroke="#111827" stroke-width="3" stroke-linejoin="round"/><polygon points="10,1.3 18.7,10 10,18.7 1.3,10" fill="var(--mc-repeater)" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>'),
+    1: mcSvg('<circle cx="10" cy="10" r="8" fill="none" stroke="#111827" stroke-width="3"/><circle cx="10" cy="10" r="8" fill="var(--mc-companion)" stroke="#fff" stroke-width="1.5"/><circle cx="10" cy="10" r="2.3" fill="#fff"/>'),
+    3: mcSvg('<rect x="2.2" y="2.2" width="15.6" height="15.6" rx="2.2" fill="none" stroke="#111827" stroke-width="3"/><rect x="2.2" y="2.2" width="15.6" height="15.6" rx="2.2" fill="var(--mc-room)" stroke="#fff" stroke-width="1.5"/><rect x="8" y="8" width="4" height="4" rx="0.4" fill="#fff"/>'),
+    4: mcSvg('<polygon points="10,1.6 18.4,17.6 1.6,17.6" fill="none" stroke="#111827" stroke-width="3" stroke-linejoin="round"/><polygon points="10,1.6 18.4,17.6 1.6,17.6" fill="var(--mc-sensor)" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/>'),
+    0: mcSvg('<circle cx="10" cy="10" r="7.2" fill="none" stroke="#111827" stroke-width="3"/><circle cx="10" cy="10" r="7.2" fill="var(--mc-other)" stroke="#fff" stroke-width="1.5"/>'),
+  }
+  const MESHTASTIC_SWATCH = mcSvg('<path d="M10 1.2c-3.4 0-6 2.6-6 6 0 4.5 6 11.4 6 11.4s6-6.9 6-11.4c0-3.4-2.6-6-6-6z" fill="var(--mt-pin)" stroke="#fff" stroke-width="1.2"/><circle cx="10" cy="7.1" r="2.2" fill="#fff"/>', 16)
+  const meshcoreIconCache = {}
+  const iconForRole = type => {
+    const role = MESHCORE_ROLES[type] ? type : 0
+    if (!meshcoreIconCache[role]) {
+      meshcoreIconCache[role] = L.divIcon({
+        className: 'mc-divicon',
+        html: ROLE_SHAPES[role],
+        iconSize: [20, 20],
+        iconAnchor: [10, 10],
+        popupAnchor: [0, -12],
+        tooltipAnchor: [12, 0],
+      })
+    }
+    return meshcoreIconCache[role]
+  }
+  const meshcoreClusterIcon = cluster => {
+    const count = cluster.getChildCount()
+    const size = count < 10 ? 36 : count < 100 ? 42 : 50
+    return L.divIcon({
+      className: 'mc-cluster-icon',
+      html: `<div class="mc-cluster" style="width:${size}px;height:${size}px" title="MeshCore"><span class="mc-cluster-tag">MC</span><span class="mc-cluster-n">${count.toLocaleString()}</span></div>`,
+      iconSize: [size, size],
+      iconAnchor: [size / 2, size / 2],
+    })
+  }
   // init map
   const map = L.map('map', {
     center: window.localStorage.getItem('center')?.split(',') ?? [25, 0],
@@ -192,18 +471,88 @@
   // add marker group
   const markers = L.markerClusterGroup({
     maxClusterRadius: zoom => zoom < 3 ? 40 : 30,
-  }).addTo(map)
+  })
+  if (meshtasticOn) markers.addTo(map)
+  // MeshCore uses its own cluster group so its square MC clusters never mix with Meshtastic pins.
+  meshcoreGroup = L.markerClusterGroup({
+    maxClusterRadius: 28,
+    disableClusteringAtZoom: 13,
+    showCoverageOnHover: false,
+    spiderfyOnMaxZoom: true,
+    chunkedLoading: true,
+    chunkInterval: 48,
+    chunkDelay: 12,
+    iconCreateFunction: meshcoreClusterIcon,
+  })
   // add node details layer (precision rectangle, relation lines)
   const detailsLayer = L.layerGroup().addTo(map)
   map.on('click', () => detailsLayer.clearLayers())
-  // add search control
+  // add search control (Meshtastic and MeshCore)
   map.addControl(new L.Control.Search({
-    layer: markers,
     propertyName: 'searchString',
     initial: false,
     position: 'topleft',
     marker: false,
-    moveToLocation: (_, s) => showNode(nodesBySearchString[s]),
+    textPlaceholder: 'Search nodes',
+    tooltipLimit: 60,
+    autoType: false,
+    moveToLocation: (_, title) => showNode(nodesBySearchString[title]),
+    sourceData: (text, cb) => {
+      const cleaned = text.replace(/[.*+?^${}()|[\]\\]/g, '')
+      if (!cleaned) {
+        cb([])
+        return
+      }
+      const re = new RegExp(cleaned, 'i')
+      const out = []
+      const seen = new Set()
+      const push = (label, marker) => {
+        if (!label || !marker || seen.has(label)) return
+        seen.add(label)
+        const ll = marker.getLatLng()
+        out.push({searchString: label, loc: [ll.lat, ll.lng]})
+      }
+      let n = 0
+      for (const label in meshtasticSearch) {
+        if (!re.test(label)) continue
+        push(label, markersByNode[meshtasticSearch[label]])
+        if (++n >= 40) break
+      }
+      n = 0
+      for (const label in meshcoreSearch) {
+        if (!re.test(label)) continue
+        push(label, meshcoreMarkerByKey[meshcoreSearch[label]])
+        if (++n >= 40) break
+      }
+      if (/^[0-9a-f]{4,}$/i.test(cleaned)) {
+        const query = cleaned.toLowerCase()
+        n = 0
+        for (const key in meshcoreMarkerByKey) {
+          if (!key.includes(query)) continue
+          push(meshcoreLabelByKey[key], meshcoreMarkerByKey[key])
+          if (++n >= 40) break
+        }
+      }
+      cb(out)
+    },
+    buildTip: text => {
+      const id = nodesBySearchString[text]
+      const isMc = !!(id && meshcoreMarkerByKey[id])
+      const tip = document.createElement('li')
+      const badge = document.createElement('span')
+      badge.className = 'search-net ' + (isMc ? 'is-mc' : 'is-mt')
+      badge.textContent = isMc ? 'MeshCore' : 'Meshtastic'
+      const label = document.createElement('span')
+      label.className = 'search-tip-label'
+      if (isMc) {
+        const node = meshcoreNodeByKey[id]
+        label.textContent = `${node?.n || 'Unnamed'} · ${roleOf(node?.t).label} · ${String(id).slice(0, 12)}`
+      } else {
+        label.textContent = text
+      }
+      tip.append(badge, document.createTextNode(' '), label)
+      return tip
+    },
   }))
   // add zoom control
   L.control.zoom({position: 'topright'}).addTo(map)
@@ -226,11 +575,437 @@
   }).addTo(map)
   // add attribution control
   const attribution = L.control.attribution({position: 'bottomright', prefix: false}).addTo(map)
-  // updates attribution with given count of nodes
-  const updateNodeCount = count => attribution.setPrefix(`
-    ${count.toLocaleString()} nodes from
-    <a href="https://meshtastic.org/docs/software/integrations/mqtt/#public-mqtt-server">Meshtastic MQTT</a>
-  `)
+  const persistLayers = () => {
+    window.localStorage.setItem('layer.meshtastic', meshtasticOn ? '1' : '0')
+    window.localStorage.setItem('layer.meshcore', meshcoreOn ? '1' : '0')
+    window.localStorage.setItem('layer.meshcoreRoles', [...enabledRoles].sort().join(','))
+  }
+  const updateLayerSummary = () => {
+    if (!layerEls) return
+    const parts = []
+    if (meshtasticOn) parts.push('Meshtastic')
+    if (meshcoreOn && enabledRoles.size) parts.push('MeshCore')
+    layerEls.summary.textContent = parts.length ? parts.join(' + ') : 'None shown'
+  }
+  const syncLayerControls = () => {
+    if (!layerEls) return
+    layerEls.mt.checked = meshtasticOn
+    layerEls.mc.checked = meshcoreOn
+    layerEls.rolesField.disabled = !meshcoreOn
+    for (const role of [0, 1, 2, 3, 4]) {
+      const row = layerEls.roles[role]
+      if (row) row.input.checked = enabledRoles.has(role)
+    }
+    updateLayerSummary()
+  }
+  const refreshMeshcoreCaption = () => {
+    if (!layerEls) return
+    const bits = []
+    if (meshcoreMeta.fetched) {
+      const age = Math.max(0, Date.now() / 1000 - meshcoreMeta.fetched)
+      if (age < 90) bits.push('updated just now')
+      else if (age < 3600) bits.push(`updated ${Math.round(age / 60)} min ago`)
+      else if (age < 86400) bits.push(`updated ${Math.round(age / 3600)} h ago`)
+      else bits.push(`updated ${Math.round(age / 86400)} d ago`)
+    }
+    if (meshcoreMeta.maxAgeDays === 0) bits.push('all nodes')
+    else if (meshcoreMeta.maxAgeDays) bits.push(`last ${meshcoreMeta.maxAgeDays}d`)
+    layerEls.window.textContent = bits.length ? `(${bits.join(', ')})` : ''
+  }
+  const renderMeshcoreStatus = () => {
+    if (!layerEls) return
+    let text = meshcorePlotMessage || meshcoreProblem || ''
+    if (!text && meshcoreMeta.fetched && Date.now() / 1000 - meshcoreMeta.fetched > 86400) {
+      text = 'MeshCore data is more than a day old. Is the fetcher running?'
+    }
+    layerEls.status.textContent = text
+    layerEls.status.hidden = !text
+  }
+  const updateCounts = () => {
+    const mt = Object.keys(markersByNode).length
+    const mc = Object.keys(meshcoreMarkerByKey).length
+    if (layerEls) {
+      layerEls.mtCount.textContent = meshtasticSettled ? mt.toLocaleString() : '…'
+      layerEls.mcCount.textContent = meshcoreSettled ? mc.toLocaleString() : '…'
+      for (const role of [0, 1, 2, 3, 4]) {
+        const row = layerEls.roles[role]
+        if (!row) continue
+        const n = (markersByRole[role] || []).length
+        row.count.textContent = n.toLocaleString()
+        if (role === 0) row.row.hidden = n === 0
+      }
+    }
+    const mtHtml = `${mt.toLocaleString()} <a href="https://meshtastic.org/docs/software/integrations/mqtt/#public-mqtt-server">Meshtastic</a>`
+    let mcHtml = 'MeshCore …'
+    if (meshcoreSettled && meshcoreProblem && mc === 0) mcHtml = 'MeshCore unavailable'
+    else if (meshcoreSettled) mcHtml = `${mc.toLocaleString()} <a href="https://map.meshcore.io/">MeshCore</a>`
+    attribution.setPrefix(`${mtHtml} · ${mcHtml}`)
+  }
+  const publishSearchIndex = () => {
+    nodesBySearchString = Object.assign({}, meshtasticSearch, meshcoreSearch)
+  }
+  const syncMeshtasticLayer = () => {
+    if (meshtasticOn) {
+      if (!map.hasLayer(markers)) markers.addTo(map)
+    } else if (map.hasLayer(markers)) {
+      map.removeLayer(markers)
+      if (lastActiveNode && markersByNode[lastActiveNode]) {
+        map.closePopup()
+        detailsLayer.clearLayers()
+      }
+    }
+  }
+  const hashId = () => {
+    let raw = window.location.hash.slice(1)
+    if (!raw) return ''
+    try {
+      raw = decodeURIComponent(raw)
+    } catch (e) {
+      // keep the raw fragment if it is not valid encoding
+    }
+    return raw.startsWith('mc:') ? raw.slice(3).toLowerCase() : raw
+  }
+  const clearHash = () => {
+    if (!window.location.hash) return
+    history.replaceState(null, '', window.location.pathname + window.location.search)
+  }
+  const closeMeshcorePopup = () => {
+    if (lastActiveNode && meshcoreMarkerByKey[lastActiveNode]?.isPopupOpen()) map.closePopup()
+  }
+  const meshcorePopup = (node, lat, lon) => {
+    const meta = roleOf(node.t)
+    const name = node.n || 'Unnamed'
+    const heard = Number(node.h)
+    const when = Number.isFinite(heard) ? new Date(heard * 1000).toLocaleString() : ''
+    const radio = [
+      Number.isFinite(Number(node.f)) ? `${node.f} MHz` : '',
+      Number.isFinite(Number(node.b)) ? `BW ${node.b} kHz` : '',
+      Number.isFinite(Number(node.s)) ? `SF ${node.s}` : '',
+      Number.isFinite(Number(node.c)) ? `CR ${node.c}` : '',
+    ].filter(Boolean).join(' · ')
+    const key = String(node.k || '')
+    const mapLink = `https://map.meshcore.io/?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&zoom=12`
+    return `
+      <div class="mc-chips">
+        <span class="net-badge net-meshcore">MeshCore</span>
+        <span class="role-chip role-${meta.slug}" title="${html(meta.hint)}">${html(meta.label)}</span>
+      </div>
+      <div class="title">${html(name)}</div>
+      <table><tbody>
+        <tr><th>Public key</th><td class="break">${html(key)}</td></tr>
+        <tr><th>Last heard</th><td>${Number.isFinite(heard) ? html(heardLabel(heard)) : 'unknown'}${when ? `<div>${html(when)}</div>` : ''}</td></tr>
+        <tr><th>Position</th><td>${Number(lat).toFixed(4)}, ${Number(lon).toFixed(4)}</td></tr>
+        ${radio ? `<tr><th>Radio</th><td>${html(radio)}</td></tr>` : ''}
+      </tbody></table>
+      <div><a href="${mapLink}" target="_blank" rel="noopener">Open on MeshCore map</a></div>
+    `
+  }
+  const addMeshcoreMarker = (node, sink) => {
+    if (!node || typeof node.k !== 'string') return
+    const lat = Number(node.a)
+    const lon = Number(node.o)
+    if (!Number.isFinite(lat) || !Number.isFinite(lon)) return
+    if (lat < -90 || lat > 90 || lon < -180 || lon > 180) return
+    const role = MESHCORE_ROLES[node.t] ? node.t : 0
+    const meta = roleOf(role)
+    const name = node.n || 'Unnamed'
+    const key = node.k.toLowerCase()
+    const heard = Number(node.h)
+    const age = Date.now() / 1000 - heard
+    const opacity = Number.isFinite(age) ? Math.max(0.72, Math.min(1, 1 - age / (30 * 86400))) : 1
+    const searchString = `${name} · ${meta.label} · ${key.slice(0, 12)}`
+    const marker = L.marker([lat, lon], {
+      alt: `MeshCore ${meta.label}`,
+      opacity,
+      riseOnHover: true,
+      searchString,
+      mcRole: role,
+      icon: iconForRole(role),
+    })
+    marker.bindTooltip(
+      () => `MeshCore · ${html(name)} · ${html(meta.label)} · ${Number.isFinite(heard) ? html(heardLabel(heard)) : 'unknown'}`,
+      {opacity: 0.95},
+    )
+    marker.bindPopup(() => meshcorePopup(node, lat, lon), {maxWidth: 340, className: 'mc-popup'})
+    marker.on('popupopen', () => {
+      lastActiveNode = key
+      history.replaceState(null, '', `#mc:${key}`)
+      detailsLayer.clearLayers()
+    })
+    sink.markers[key] = marker
+    sink.nodes[key] = node
+    sink.search[searchString] = key
+    sink.labels[key] = searchString
+    sink.roles[role].push(marker)
+  }
+  const applyMeshcoreFilter = done => {
+    if (buildingMeshcore || plotBusy) {
+      plotQueued = true
+      if (done) queuedPlotDone = done
+      return
+    }
+    if (!meshcoreOn) {
+      if (map.hasLayer(meshcoreGroup)) map.removeLayer(meshcoreGroup)
+      closeMeshcorePopup()
+      if (done) done()
+      return
+    }
+    const toAddRoles = []
+    let removing = []
+    for (const role of [0, 1, 2, 3, 4]) {
+      const list = markersByRole[role] || []
+      const want = enabledRoles.has(role) && list.length > 0
+      if (want && !plottedRoles.has(role)) toAddRoles.push(role)
+      else if (!want && plottedRoles.has(role)) {
+        plottedRoles.delete(role)
+        removing = removing.concat(list)
+      }
+    }
+    if (removing.length) meshcoreGroup.removeLayers(removing)
+    if (!map.hasLayer(meshcoreGroup)) meshcoreGroup.addTo(map)
+    if (!toAddRoles.length) {
+      if (done) done()
+      return
+    }
+    plotBusy = true
+    const extra = queuedPlotDone
+    plotQueued = false
+    queuedPlotDone = null
+    const token = ++plotToken
+    let adding = []
+    for (const role of toAddRoles) {
+      plottedRoles.add(role)
+      adding = adding.concat(markersByRole[role])
+    }
+    const finishDone = () => {
+      if (extra && extra !== done) extra()
+      if (done) done()
+    }
+    const finish = () => {
+      if (token !== plotToken) return
+      plotBusy = false
+      meshcorePlotMessage = ''
+      renderMeshcoreStatus()
+      updateLayerSummary()
+      if (plotQueued) {
+        applyMeshcoreFilter(finishDone)
+        return
+      }
+      finishDone()
+    }
+    meshcorePlotMessage = `Plotting ${adding.length.toLocaleString()} MeshCore nodes`
+    renderMeshcoreStatus()
+    meshcoreGroup.options.chunkProgress = (processed, total) => {
+      if (token !== plotToken) return
+      if (total === 0 || processed >= total) {
+        finish()
+        return
+      }
+      meshcorePlotMessage = `Plotting MeshCore ${processed.toLocaleString()} / ${total.toLocaleString()}`
+      renderMeshcoreStatus()
+    }
+    meshcoreGroup.addLayers(adding)
+  }
+  const buildMeshcoreMarkers = nodes => new Promise(resolve => {
+    buildingMeshcore = true
+    const sink = {
+      markers: {},
+      nodes: {},
+      search: {},
+      labels: {},
+      roles: {0: [], 1: [], 2: [], 3: [], 4: []},
+    }
+    const list = Array.isArray(nodes) ? nodes : []
+    let index = 0
+    const step = () => {
+      const end = Math.min(index + 5000, list.length)
+      for (; index < end; index++) addMeshcoreMarker(list[index], sink)
+      if (index < list.length) {
+        meshcorePlotMessage = `Reading MeshCore ${index.toLocaleString()} / ${list.length.toLocaleString()}`
+        renderMeshcoreStatus()
+        setTimeout(step, 0)
+        return
+      }
+      meshcoreMarkerByKey = sink.markers
+      meshcoreNodeByKey = sink.nodes
+      meshcoreSearch = sink.search
+      meshcoreLabelByKey = sink.labels
+      markersByRole = sink.roles
+      plottedRoles = new Set()
+      meshcoreGroup.clearLayers()
+      buildingMeshcore = false
+      meshcorePlotMessage = ''
+      publishSearchIndex()
+      updateCounts()
+      renderMeshcoreStatus()
+      resolve()
+    }
+    step()
+  })
+  const plotMeshcore = async data => {
+    if (data.digest && data.digest === meshcoreMeta.digest && Object.keys(meshcoreMarkerByKey).length) {
+      meshcoreMeta.fetched = Number(data.fetched) || meshcoreMeta.fetched
+      if (Number.isFinite(Number(data.maxAgeDays))) meshcoreMeta.maxAgeDays = Number(data.maxAgeDays)
+      meshcoreProblem = ''
+      refreshMeshcoreCaption()
+      renderMeshcoreStatus()
+      return
+    }
+    await buildMeshcoreMarkers(data.nodes)
+    meshcoreMeta = {
+      fetched: Number(data.fetched) || Math.floor(Date.now() / 1000),
+      maxAgeDays: Number.isFinite(Number(data.maxAgeDays)) ? Number(data.maxAgeDays) : null,
+      digest: data.digest || '',
+    }
+    meshcoreProblem = ''
+    refreshMeshcoreCaption()
+    plottedRoles = new Set()
+    meshcoreGroup.clearLayers()
+    const pending = queuedPlotDone
+    const queued = plotQueued
+    queuedPlotDone = null
+    plotQueued = false
+    await new Promise(resolve => applyMeshcoreFilter(() => {
+      resolve()
+      if (queued && pending) pending()
+    }))
+  }
+  const fetchMeshcoreJson = async () => {
+    const response = await fetch('/meshcore_nodes.json', {cache: 'no-cache'})
+    if (!response.ok) throw new Error('meshcore_nodes.json HTTP ' + response.status)
+    const data = await response.json()
+    if (!data || data.v !== 1 || !Array.isArray(data.nodes)) throw new Error('meshcore_nodes.json is not a v1 node file')
+    return data
+  }
+  const maybeOpenInitialHash = () => {
+    if (initialHashHandled) return
+    const id = hashId()
+    if (!id) {
+      if (meshtasticSettled && meshcoreSettled) initialHashHandled = true
+      return
+    }
+    const key = String(id)
+    const meshcoreId = /^[0-9a-f]{16,}$/i.test(key)
+    if (!meshcoreId && meshtasticSettled) {
+      initialHashHandled = true
+      if (!showNode(key)) clearHash()
+      return
+    }
+    if (!meshtasticSettled || !meshcoreSettled) return
+    initialHashHandled = true
+    if (!showNode(key)) clearHash()
+  }
+  const revealMeshcore = marker => {
+    const role = marker.options.mcRole
+    const visible = meshcoreOn && enabledRoles.has(role) && map.hasLayer(meshcoreGroup) && !plotBusy && !buildingMeshcore
+    meshcoreOn = true
+    enabledRoles.add(role)
+    persistLayers()
+    syncLayerControls()
+    if (visible && meshcoreGroup.hasLayer(marker)) return Promise.resolve()
+    return new Promise(resolve => applyMeshcoreFilter(resolve))
+  }
+  const mountLayerControl = () => {
+    const control = L.control({position: 'bottomleft'})
+    control.onAdd = () => {
+      const root = L.DomUtil.create('div', 'layers-panel')
+      const narrow = window.innerWidth <= 720 || window.innerHeight <= 560
+      if (narrow) root.classList.add('is-collapsed')
+      const roleRows = [2, 1, 3, 4, 0].map(role => `
+        <label class="layer-row" data-role-row="${role}"${role === 0 ? ' hidden' : ''}>
+          <input type="checkbox" data-role="${role}">
+          <span class="swatch" aria-hidden="true">${ROLE_SHAPES[role]}</span>
+          <span class="layer-name">${MESHCORE_ROLES[role].label}</span>
+          <span class="layer-count" data-count-role="${role}">0</span>
+        </label>
+      `).join('')
+      root.innerHTML = `
+        <button type="button" class="layers-toggle" aria-expanded="${narrow ? 'false' : 'true'}" aria-controls="layers-body">
+          <span class="swatch" aria-hidden="true">${MESHTASTIC_SWATCH}</span>
+          <span>Layers</span>
+          <span class="layers-summary"></span>
+          <span class="layers-chevron" aria-hidden="true"></span>
+        </button>
+        <div class="layers-body" id="layers-body"${narrow ? ' hidden' : ''}>
+          <label class="layer-row">
+            <input type="checkbox" id="layer-meshtastic">
+            <span class="swatch" aria-hidden="true">${MESHTASTIC_SWATCH}</span>
+            <span class="layer-name">Meshtastic</span>
+            <span class="layer-count" data-count="mt">…</span>
+          </label>
+          <label class="layer-row">
+            <input type="checkbox" id="layer-meshcore">
+            <span class="swatch" aria-hidden="true">${ROLE_SHAPES[2]}</span>
+            <span class="layer-name">MeshCore</span>
+            <span class="layer-count" data-count="mc">…</span>
+          </label>
+          <fieldset class="layers-roles">
+            ${roleRows}
+          </fieldset>
+          <p class="layers-status" hidden></p>
+          <p class="layers-credit">MeshCore <span data-window></span> · <a href="https://map.meshcore.io/" target="_blank" rel="noopener">map.meshcore.io</a></p>
+        </div>
+      `
+      L.DomEvent.disableClickPropagation(root)
+      L.DomEvent.disableScrollPropagation(root)
+      const body = root.querySelector('.layers-body')
+      const toggle = root.querySelector('.layers-toggle')
+      toggle.addEventListener('click', () => {
+        const collapsed = root.classList.toggle('is-collapsed')
+        body.hidden = collapsed
+        toggle.setAttribute('aria-expanded', String(!collapsed))
+      })
+      const mtInput = root.querySelector('#layer-meshtastic')
+      const mcInput = root.querySelector('#layer-meshcore')
+      mtInput.addEventListener('change', () => {
+        meshtasticOn = mtInput.checked
+        persistLayers()
+        syncMeshtasticLayer()
+        updateLayerSummary()
+      })
+      mcInput.addEventListener('change', () => {
+        meshcoreOn = mcInput.checked
+        persistLayers()
+        syncLayerControls()
+        applyMeshcoreFilter()
+      })
+      root.querySelectorAll('[data-role]').forEach(input => {
+        input.addEventListener('change', () => {
+          const role = Number(input.dataset.role)
+          if (input.checked) enabledRoles.add(role)
+          else enabledRoles.delete(role)
+          persistLayers()
+          syncLayerControls()
+          applyMeshcoreFilter()
+        })
+      })
+      layerEls = {
+        summary: root.querySelector('.layers-summary'),
+        mt: mtInput,
+        mc: mcInput,
+        rolesField: root.querySelector('.layers-roles'),
+        status: root.querySelector('.layers-status'),
+        window: root.querySelector('[data-window]'),
+        mtCount: root.querySelector('[data-count="mt"]'),
+        mcCount: root.querySelector('[data-count="mc"]'),
+        roles: {},
+      }
+      root.querySelectorAll('[data-role-row]').forEach(row => {
+        const role = Number(row.dataset.roleRow)
+        layerEls.roles[role] = {
+          row,
+          input: row.querySelector('[data-role]'),
+          count: row.querySelector('[data-count-role]'),
+        }
+      })
+      syncLayerControls()
+      renderMeshcoreStatus()
+      refreshMeshcoreCaption()
+      return root
+    }
+    control.addTo(map)
+  }
+  mountLayerControl()
   // track and store map position
   map.on('moveend', () => {
     const center = map.getCenter()
@@ -246,7 +1021,7 @@
     const popupWasOpen = lastActiveNode && markersByNode[lastActiveNode]?.isPopupOpen()
     const detailsLayerWasPopulated = detailsLayer.getLayers().length > 0
     markersByNode = {}
-    nodesBySearchString = {}
+    meshtasticSearch = {}
     markers.clearLayers()
     detailsLayer.clearLayers()
     let reactivate = () => {}
@@ -323,8 +1098,9 @@
       }
       const lastSeen = Math.max(...Object.values(seenBy))
       const opacity = 1.0 - (Date.now() / 1000 - lastSeen) / 43200
-      const tooltipContent = `${html(longName)} (${html(shortName)}) ${since(lastSeen)}`
+      const tooltipContent = `Meshtastic · ${html(longName)} (${html(shortName)}) ${since(lastSeen)}`
       const popupContent = `
+        <div class="net-badge net-meshtastic">Meshtastic</div>
         <div class="title">${html(longName)} (${html(shortName)})</div>
         <div>${nodeLink(nodeNum, id)} | ${html(role)} | ${html(hwModel)}</div>
         <table><tbody>
@@ -383,7 +1159,7 @@
         </tbody></table>
       `
       const searchString = `${longName} (${shortName}) ${id}`
-      nodesBySearchString[searchString] = nodeNum
+      meshtasticSearch[searchString] = nodeNum
       markersByNode[nodeNum] = L.marker(position, {alt: 'Node', opacity, searchString})
         .bindTooltip(tooltipContent, {opacity: 0.95})
         .bindPopup(popupContent, {maxWidth: 600})
@@ -410,16 +1186,41 @@
       }
     })
     markers.addLayers(Object.values(markersByNode))
-    reactivate()
+    publishSearchIndex()
+    if (meshtasticOn) reactivate()
   }
   // fetches node data, updates map, repeats
   const drawMap = async () => {
+    const meshcorePromise = Date.now() >= nextMeshcoreAt ? fetchMeshcoreJson() : null
     try {
-      await fetch('/nodes.json').then(r => r.json()).then(updateNodes)
-      updateNodeCount(Object.keys(markersByNode).length)
+      const response = await fetch('/nodes.json')
+      if (!response.ok) throw new Error('nodes.json HTTP ' + response.status)
+      updateNodes(await response.json())
     } catch (e) {
       console.error('Failed to update nodes:', e)
     }
+    meshtasticSettled = true
+    updateCounts()
+    maybeOpenInitialHash()
+    if (meshcorePromise) {
+      try {
+        await plotMeshcore(await meshcorePromise)
+        nextMeshcoreAt = Date.now() + MESHCORE_REFRESH_MS
+        meshcoreErrorLogged = false
+      } catch (e) {
+        if (!meshcoreErrorLogged) {
+          console.error('Failed to update MeshCore nodes:', e)
+          meshcoreErrorLogged = true
+        }
+        meshcoreProblem = 'MeshCore data unavailable. On the server, run scripts/fetch-meshcore-nodes.py.'
+        nextMeshcoreAt = Date.now() + 60000
+        renderMeshcoreStatus()
+      }
+      meshcoreSettled = true
+    }
+    refreshMeshcoreCaption()
+    updateCounts()
+    maybeOpenInitialHash()
     setTimeout(() => {
       if (document.hidden) {
         document.addEventListener('visibilitychange', drawMap, {once: true})
@@ -428,39 +1229,48 @@
       }
     }, updateInterval)
   }
-  // pans and zooms map to node and opens popup
-  const showNode = nodeNum => {
-    if (markersByNode[nodeNum] === undefined) {
-      return false
+  // pans and zooms map to a Meshtastic or MeshCore node and opens its popup
+  const showNode = id => {
+    if (id === undefined || id === null || id === '') return false
+    const key = String(id)
+    const mt = markersByNode[key]
+    if (mt) {
+      if (!meshtasticOn) {
+        meshtasticOn = true
+        persistLayers()
+        syncLayerControls()
+        syncMeshtasticLayer()
+      }
+      map.panTo(mt.getLatLng())
+      setTimeout(() => {
+        markers.zoomToShowLayer(mt, () => mt.openPopup())
+      }, 300)
+      return true
     }
-    map.panTo(markersByNode[nodeNum].getLatLng())
-    setTimeout(() => {
-      markers.zoomToShowLayer(markersByNode[nodeNum], () => {
-        markersByNode[nodeNum].openPopup()
-      })
-    }, 300)
+    const mc = meshcoreMarkerByKey[key]
+    if (!mc) return false
+    revealMeshcore(mc).then(() => {
+      map.panTo(mc.getLatLng())
+      setTimeout(() => {
+        meshcoreGroup.zoomToShowLayer(mc, () => mc.openPopup())
+      }, 300)
+    })
     return true
   }
+  window.showNode = showNode
   // keep URL fragment in sync
   window.addEventListener('hashchange', () => {
-    if (window.location.hash && !showNode(window.location.hash.slice(1))) {
-      history.replaceState(null, '', window.location.pathname)
-    }
+    const id = hashId()
+    if (id && !showNode(id)) clearHash()
     if (!window.location.hash) {
       map.closePopup()
       detailsLayer.clearLayers()
     }
   })
   map.on('popupclose', () => {
-    if (window.location.hash) {
-      history.replaceState(null, '', window.location.pathname)
-    }
+    if (window.location.hash) clearHash()
   })
   // let's go!!!
   attribution.setPrefix('Loading node data&hellip;')
-  drawMap().then(() => {
-    if (window.location.hash && !showNode(window.location.hash.slice(1))) {
-      history.replaceState(null, '', window.location.pathname)
-    }
-  })
+  drawMap()
 </script>
