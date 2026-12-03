@@ -2,3 +2,7 @@
 # (nodes.json followed by a random suffix, e.g. nodes.json184729301)
 website/nodes.json
 website/nodes.json*
+# MeshCore overlay feed, plus in-progress fetch temp files
+# (meshcore_nodes.json followed by a random suffix)
+website/meshcore_nodes.json
+website/meshcore_nodes.json*
