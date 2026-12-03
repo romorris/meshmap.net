@@ -1,0 +1,26 @@
+services:
+  meshobserv:
+    build:
+      context: .
+      dockerfile: Dockerfile.meshobserv
+    image: meshobserv:local
+    container_name: meshobserv
+    restart: unless-stopped
+    labels:
+      com.centurylinklabs.watchtower.enable: "false"
+    volumes:
+      - ./website:/data/website
+    command: ["-f", "/data/website/nodes.json"]
+
+  meshmap:
+    image: nginx:alpine
+    container_name: meshmap
+    restart: unless-stopped
+    depends_on:
+      - meshobserv
+    labels:
+      com.centurylinklabs.watchtower.enable: "true"
+    ports:
+      - "${MESHMAP_PORT:-8100}:80"
+    volumes:
+      - ./website:/usr/share/nginx/html:ro

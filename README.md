@@ -9,6 +9,20 @@ A nearly live map of [Meshtastic](https://meshtastic.org/) nodes seen by the off
 - Search for nodes by name or ID
 - Optional MeshCore overlay from the public MeshCore map, with separate markers, counts, and layer toggles
 
+## Docker Compose
+
+Run the map and the MQTT observer on a Linux host:
+
+```bash
+docker compose up -d --build
+```
+
+The map is published on port 8100. Set `MESHMAP_PORT` to choose another host port:
+
+```bash
+MESHMAP_PORT=8080 docker compose up -d --build
+```
+
 ## MeshCore overlay
 
 The Layers control (bottom left of the map) shows Meshtastic nodes, MeshCore nodes, or both. MeshCore roles can be filtered on their own: repeater (diamond), companion/client (circle), room server (square), and sensor (triangle). Clusters are teal rounded squares marked MC, so they stay distinct from the round Meshtastic clusters when zoomed out. Search matches MeshCore names and public keys as well as Meshtastic nodes.

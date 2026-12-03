@@ -163,7 +163,9 @@ def atomic_write(path, payload):
     parent = os.path.dirname(os.path.abspath(path)) or "."
     os.makedirs(parent, exist_ok=True)
     text = json.dumps(payload, ensure_ascii=False, separators=(",", ":")) + "\n"
-    fd, tmp = tempfile.mkstemp(prefix=".meshcore_nodes.", dir=parent)
+    # Same shape as meshobserv's CreateTemp files (meshcore_nodes.json + random suffix),
+    # so website/meshcore_nodes.json* in .gitignore covers the in-progress write.
+    fd, tmp = tempfile.mkstemp(prefix=os.path.basename(path), dir=parent)
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as handle:
             handle.write(text)
